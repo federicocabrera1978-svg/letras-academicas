@@ -178,6 +178,7 @@ async function abrirForo(id) {
         <button class="btn-primary u-s37" type="button" data-action="foro-publicar">Publicar</button>`
       : '<p class="u-s9">El foro está cerrado: se puede leer pero no escribir.</p>'}
     </div>`;
+  ca.dataset.ctx = 'foros'; ca.dataset.curso = f.curso_id || '';
   ca.scrollTop = 0;
 }
 
@@ -396,6 +397,7 @@ async function abrirDebate(id) {
     </div>
     ${intervenciones.length ? `<div class="u-s18 u-s11"><h3 class="u-s29">Intervenciones del docente</h3>${intervenciones.map(hilo).join('')}</div>` : ''}
     <div class="cv-posturas">${columnas}</div>`;
+  ca.dataset.ctx = 'debates'; ca.dataset.curso = d.curso_id || '';
   const ts = document.getElementById('de-sintesis');
   if (ts) ts.value = d.sintesis || '';
   ca.scrollTop = 0;

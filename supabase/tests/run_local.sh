@@ -80,12 +80,13 @@ feature(){ local n=$1 desc=$2 nuevas=$3 test=$4 rb=$5
 regresion(){ echo "   regresión con todo aplicado (cada suite en base nueva):"
   for t in tests/20_test_seguridad.sql tests/40_test_foros_debates.sql "$@"; do
     fresh; for f in migrations/*.sql; do run -1 -f "$f" 2>/dev/null; done; run -f tests/10_helpers.sql
-    run -c "update public.cursos set codigo_invitacion = 'GENERAL' where id = '20000000-0000-0000-0000-000000000001'"
+    case $t in *20_test*|*40_test*) run -c "update public.cursos set codigo_invitacion = 'GENERAL' where id = '20000000-0000-0000-0000-000000000001'";; esac
     PGOPTIONS="-c client_min_messages=notice" $P -d "$DB" -f "$t" >/tmp/reg.txt 2>&1 || { grep -E "FAIL|ERROR" /tmp/reg.txt; echo FAIL regresión $t; exit 1; }
     if grep -qE "FAIL|ERROR" /tmp/reg.txt; then grep -E "FAIL|ERROR" /tmp/reg.txt; exit 1; fi
     echo "   $(grep -c 'NOTICE:  ok' /tmp/reg.txt) asserts OK ($t)"
   done; }
 
 feature 9 "alta cerrada (20261205100100_d01)" "migrations/20261205100100_d01_alta_cerrada.sql" tests/50_test_alta_cerrada.sql rollback/rollback_alta_cerrada.sql
-regresion
+feature 10 "frases para arrancar (20261205100200_d02)" "migrations/20261205100200_d02_frases_arranque.sql" tests/60_test_frases.sql rollback/rollback_frases_arranque.sql
+regresion tests/50_test_alta_cerrada.sql tests/60_test_frases.sql
 echo "LISTO"
