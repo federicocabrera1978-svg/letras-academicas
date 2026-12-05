@@ -95,6 +95,7 @@ async function entrarConCursos() {
   appInitialized = true;
   navigate('dashboard');
   if (typeof iniciarAvisos === 'function') iniciarAvisos();
+  if (typeof actualizarNavInforme === 'function') actualizarNavInforme();
   return true;
 }
 

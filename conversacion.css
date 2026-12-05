@@ -50,3 +50,36 @@
   font-size: 12px; font-weight: 700; text-align: center; line-height: 18px; }
 .av-nuevo { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px;
   padding: 10px 14px; border-radius: var(--r); background: var(--accent-light); color: var(--accent); border: 1px solid var(--accent); }
+
+/* ── Informe de participación ─────────────────────────────── */
+.inf-sub { margin-top: .25rem; }
+.inf-titulo-print { display: none; }
+.inf-scroll { overflow-x: auto; margin: 1rem 0; }
+.inf-tabla { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.inf-tabla caption { text-align: left; color: var(--text-muted); font-size: .85rem; padding-bottom: .4rem; }
+.inf-tabla th, .inf-tabla td { border-bottom: 1px solid var(--border-color); padding: .45rem .6rem; text-align: left; }
+.inf-tabla thead th { font-weight: 600; color: var(--text-muted); }
+.inf-tabla td { font-variant-numeric: tabular-nums; }
+.inf-tend { font-size: .78rem; margin-left: .3rem; color: var(--text-muted); }
+.inf-sube { color: #15803d; }
+.inf-baja { color: #b91c1c; }
+.inf-nada th { color: var(--text-muted); }
+.inf-chip { display: inline-block; margin-left: .5rem; font-size: .72rem; padding: .05rem .45rem; border-radius: 999px; background: var(--accent-light); color: var(--accent); }
+.inf-barras { display: flex; gap: .6rem; align-items: flex-end; height: 160px; padding-top: .5rem; }
+.inf-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; min-width: 2rem; }
+.inf-pista { flex: 1; width: 100%; max-width: 3rem; display: flex; align-items: flex-end; background: var(--accent-light); border-radius: 6px; }
+.inf-barra { width: 100%; background: var(--accent); border-radius: 6px; min-height: 2px; }
+.inf-val { font-size: .8rem; font-weight: 600; }
+.inf-mes { font-size: .75rem; color: var(--text-muted); text-transform: capitalize; }
+
+@media print {
+  #topbar, #sidebar, .inf-controles, .inf-sub, .page-header, #theme-toggle, .av-nuevo { display: none !important; }
+  .main, .content { display: block !important; margin: 0 !important; padding: 0 !important; }
+  .inf-titulo-print { display: block; font-size: 1.2rem; margin: 0 0 .8rem; }
+  .inf-tabla { font-size: 10pt; }
+  .inf-tabla th, .inf-tabla td { border-bottom: 1px solid #999; color: #000; }
+  .inf-barra { background: #333 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .inf-pista { background: #eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .cv-nuevo { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; }
+  .inf-det { break-before: auto; }
+}

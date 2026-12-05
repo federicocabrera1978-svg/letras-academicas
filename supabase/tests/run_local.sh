@@ -90,5 +90,6 @@ regresion(){ echo "   regresión con todo aplicado (cada suite en base nueva):"
 feature 9 "alta cerrada (20261205100100_d01)" "migrations/20261205100100_d01_alta_cerrada.sql" tests/50_test_alta_cerrada.sql rollback/rollback_alta_cerrada.sql
 feature 10 "frases para arrancar (20261205100200_d02)" "migrations/20261205100200_d02_frases_arranque.sql" tests/60_test_frases.sql rollback/rollback_frases_arranque.sql
 feature 11 "avisos de novedades + realtime (20261205100300_d03)" "migrations/20261205100300_d03_avisos_realtime.sql" tests/70_test_avisos.sql rollback/rollback_avisos_realtime.sql
-regresion tests/50_test_alta_cerrada.sql tests/60_test_frases.sql tests/70_test_avisos.sql
+feature 12 "informe de participación (20261205100400_d04)" "migrations/20261205100400_d04_informe_participacion.sql" tests/80_test_informe.sql rollback/rollback_informe_participacion.sql
+regresion tests/50_test_alta_cerrada.sql tests/60_test_frases.sql tests/70_test_avisos.sql tests/80_test_informe.sql
 echo "LISTO"
