@@ -142,8 +142,15 @@ const nav = async (page, p) => { await page.click(`.nav-item[data-page="${p}"]`)
   console.log('-- Usuario nuevo (sin perfil)');
   { const { ctx, page, errores } = await abrir(browser, U.nuevo);
     await page.waitForSelector('#main-layout:not(.hidden)', { timeout: 8000 });
-    await nav(page, 'miembros');
-    const un = await page.locator('.u-s39:has-text("Ana Nueva") .u-s43').textContent();
+    await page.waitForTimeout(800);
+    let un;
+    if (await page.isVisible('#cu-codigo')) {   // alta cerrada (d01): sin curso → pantalla de espera
+      ok(!(await page.isVisible('#sidebar')), 'alta cerrada: cuenta nueva sin curso ve la pantalla de espera (sin menú)');
+      un = '@' + await page.evaluate(() => currentUser.username);
+    } else {
+      await nav(page, 'miembros');
+      un = await page.locator('.u-s39:has-text("Ana Nueva") .u-s43').textContent();
+    }
     ok(MIGRADA ? un === '@anaalumna2' : un === '@anaalumna' || un.startsWith('@'), 'perfil creado; username ' + un + (MIGRADA ? ' (único, lo fijó el servidor)' : ''));
     ok(errReales(errores).filter(x => MIGRADA || !/409|duplicate|23505/.test(x)).length === 0, 'sin errores JS: ' + JSON.stringify(errReales(errores)));
     await ctx.close(); }
