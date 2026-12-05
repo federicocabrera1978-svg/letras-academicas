@@ -8,3 +8,4 @@ select 'CON '||conrelid::regclass::text||'.'||conname||' '||pg_get_constraintdef
 select 'IDX '||indexdef from pg_indexes where schemaname='public' order by 1;
 select 'TRG '||c.relname||'.'||tg.tgname||' '||pg_get_triggerdef(tg.oid) from pg_trigger tg join pg_class c on c.oid=tg.tgrelid where c.relnamespace='public'::regnamespace and not tg.tgisinternal order by 1;
 select 'SCHEMA '||nspname||' acl='||coalesce((select string_agg(x::text, ',' order by x::text) from unnest(nspacl) x),'') from pg_namespace where nspname in ('public','private') order by 1;
+select 'PUB '||pubname||' '||schemaname||'.'||tablename from pg_publication_tables order by 1;

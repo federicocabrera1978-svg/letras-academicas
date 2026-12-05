@@ -191,6 +191,7 @@ async function iniciarApp(session, gen) {
   showEl('main-layout');
   showEl('sidebar');
   navigate('dashboard');
+  if (typeof iniciarAvisos === 'function') iniciarAvisos();
 }
 
 function mostrarLanding() {
@@ -205,6 +206,7 @@ function mostrarLanding() {
 function cerrarApp() {
   const uid = currentUser?.id;
   if (typeof detenerBorrador === 'function') detenerBorrador();
+  if (typeof detenerAvisos === 'function') detenerAvisos();
   if (uid && typeof borrarBorradores === 'function') borrarBorradores(uid);
   currentUser = null; allTexts = []; allUsers = []; quillEditor = null; editingTextId = null;
   appInitialized = false; misCursosDocente = new Set();
@@ -335,6 +337,7 @@ const AL_ENTRAR = {};
 function navigate(page) {
   detenerBorrador();
   if (typeof detenerDictado === 'function') detenerDictado();
+  if (typeof alNavegarAvisos === 'function') alNavegarAvisos(page);
   document.querySelectorAll('.nav-item').forEach(el => {
     const activo = el.dataset.page === page;
     el.classList.toggle('active', activo);

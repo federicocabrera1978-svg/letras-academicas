@@ -8,7 +8,8 @@ DB=${DB:-letras_test}
 P="psql -v ON_ERROR_STOP=1 -q -X"
 run(){ $P -d "$DB" "$@" >/dev/null; }
 fresh(){ $P -d postgres -c "drop database if exists $DB" -c "create database $DB" >/dev/null
-  for f in tests/00_stub_supabase.sql tests/01_baseline_prod.sql tests/02_seed.sql; do run -f "$f"; done; }
+  for f in tests/00_stub_supabase.sql tests/01_baseline_prod.sql tests/02_seed.sql; do run -f "$f"; done
+  run -c "create publication supabase_realtime" 2>/dev/null; }   # como en Supabase (vacía); d03 le agrega tablas
 snapshot(){ $P -d "$DB" -At -f tests/30_snapshot_catalogo.sql; }
 
 echo "1) baseline (réplica de prod) + verificación previa"; fresh
@@ -88,5 +89,6 @@ regresion(){ echo "   regresión con todo aplicado (cada suite en base nueva):"
 
 feature 9 "alta cerrada (20261205100100_d01)" "migrations/20261205100100_d01_alta_cerrada.sql" tests/50_test_alta_cerrada.sql rollback/rollback_alta_cerrada.sql
 feature 10 "frases para arrancar (20261205100200_d02)" "migrations/20261205100200_d02_frases_arranque.sql" tests/60_test_frases.sql rollback/rollback_frases_arranque.sql
-regresion tests/50_test_alta_cerrada.sql tests/60_test_frases.sql
+feature 11 "avisos de novedades + realtime (20261205100300_d03)" "migrations/20261205100300_d03_avisos_realtime.sql" tests/70_test_avisos.sql rollback/rollback_avisos_realtime.sql
+regresion tests/50_test_alta_cerrada.sql tests/60_test_frases.sql tests/70_test_avisos.sql
 echo "LISTO"

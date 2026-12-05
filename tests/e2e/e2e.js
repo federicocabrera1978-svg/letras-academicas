@@ -40,7 +40,8 @@ async function abrir(browser, u) {
 }
 const csp = page => page.evaluate(() => window.__csp);
 // fallos de red de avatares externos (sin internet) no cuentan
-const errReales = e => e.filter(x => !/googleusercontent|ui-avatars|ERR_|Failed to load resource/.test(x));
+// (en local no hay servidor de Realtime: los errores del WebSocket no cuentan)
+const errReales = e => e.filter(x => !/googleusercontent|ui-avatars|ERR_|Failed to load resource|WebSocket|realtime/i.test(x));
 const nav = async (page, p) => { await page.click(`.nav-item[data-page="${p}"]`); await page.waitForTimeout(300); };
 
 (async () => {
