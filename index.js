@@ -342,6 +342,7 @@ function navigate(page) {
   });
 
   const ca = document.getElementById('content-area');
+  delete ca.dataset.ctx; delete ca.dataset.curso;   // foro/debate abierto (frases para arrancar)
 
   ca.innerHTML = (PAGINAS[page] || renderDashboard)();
   if (AL_ENTRAR[page]) AL_ENTRAR[page]();   // vistas que cargan datos al entrar (foros, debates)

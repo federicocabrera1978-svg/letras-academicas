@@ -122,7 +122,7 @@ async function cargarCursos() {
   if (!misCursos.length) { lista.innerHTML = '<p class="u-s9">No estás en ningún curso.</p>'; }
   else {
     lista.innerHTML = misCursos.map(c => `
-      <div class="card cu-curso">
+      <div class="card cu-curso" data-curso="${esc(c.id)}">
         <h2>${esc(c.nombre)}</h2>
         ${modera(c.id) ? `
           <div class="cu-fila">
