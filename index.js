@@ -334,6 +334,7 @@ const AL_ENTRAR = {};
 
 function navigate(page) {
   detenerBorrador();
+  if (typeof detenerDictado === 'function') detenerDictado();
   document.querySelectorAll('.nav-item').forEach(el => {
     const activo = el.dataset.page === page;
     el.classList.toggle('active', activo);

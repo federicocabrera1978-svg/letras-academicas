@@ -23,3 +23,9 @@
 .dark .cu-msg-ok { color: #86efac; }
 .cu-curso { cursor: default; }
 .cu-espera p { margin-bottom: 10px; }
+/* Dictado por voz */
+.dict-barra { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 6px 0 10px; }
+.dict-boton { font-size: 13px; padding: 4px 12px; }
+.dict-boton.dict-activo { background: #fee2e2; border-color: #b91c1c; color: #991b1b; }
+.dark .dict-boton.dict-activo { background: #450a0a; color: #fecaca; }
+.dict-estado { font-size: 13px; color: var(--text-muted); }

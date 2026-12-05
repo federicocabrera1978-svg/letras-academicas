@@ -260,7 +260,7 @@ function renderDebates() {
         </div>
         <div class="u-s11">
           <label class="u-s19" for="de-posturas">Posturas (una por línea, de 2 a 6)</label>
-          <textarea class="u-s36" id="de-posturas" rows="3" maxlength="800" placeholder="Sí&#10;No"></textarea>
+          <textarea class="u-s36" id="de-posturas" data-no-dictado rows="3" maxlength="800" placeholder="Sí&#10;No"></textarea>
         </div>
         <button class="btn-primary" type="button" data-action="debate-crear">Abrir debate</button>
       </details>` : ''}
