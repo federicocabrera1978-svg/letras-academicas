@@ -1,0 +1,69 @@
+# Backup semanal cifrado de la base de Letras Académicas (Supabase xjrdjesezseuofjoqpzn).
+# Necesita dos secrets del repo (Settings → Secrets and variables → Actions):
+#   SUPABASE_DB_URL     cadena "Session pooler" (puerto 5432) de Supabase → Connect.
+#   BACKUP_PASSPHRASE   frase larga (>= 20 caracteres) para cifrar; guardala también fuera de GitHub.
+# Sin esos secrets el job avisa y termina sin hacer nada. Ver docs/BACKUP-SEMANAL.md.
+name: Backup semanal (cifrado)
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'   # lunes 06:00 UTC = 03:00 en Mendoza
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-semanal
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Verificar secrets
+        id: secrets
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::warning::Faltan los secrets SUPABASE_DB_URL y/o BACKUP_PASSPHRASE: no se hizo el backup (ver docs/BACKUP-SEMANAL.md)."
+            echo "listo=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "listo=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.listo == 'true'
+        with:
+          persist-credentials: false
+
+      - name: Instalar cliente de PostgreSQL 17
+        if: steps.secrets.outputs.listo == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common gnupg >/dev/null
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
+          sudo apt-get install -y -qq postgresql-client-17 >/dev/null
+          /usr/lib/postgresql/17/bin/pg_dump --version
+
+      - name: Backup cifrado
+        if: steps.secrets.outputs.listo == 'true'
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          PG_DUMP: /usr/lib/postgresql/17/bin/pg_dump
+          PSQL: /usr/lib/postgresql/17/bin/psql
+          OUT: backup-out
+        run: bash scripts/backup/backup.sh
+
+      - name: Subir artefacto (solo el archivo cifrado)
+        if: steps.secrets.outputs.listo == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: letras-backup-${{ github.run_number }}
+          path: backup-out/
+          retention-days: 35
+          if-no-files-found: error
