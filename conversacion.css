@@ -45,3 +45,8 @@
 .fr-quitar { border: 0; background: none; cursor: pointer; color: #b91c1c; font-size: 12px; padding: 0 2px; }
 .fr-input { max-width: 340px; }
 .fr-nota { font-size: 13px; margin-bottom: 6px; }
+/* Avisos de novedades */
+.av-badge { margin-left: auto; min-width: 20px; padding: 1px 7px; border-radius: 999px; background: #dc2626; color: #fff;
+  font-size: 12px; font-weight: 700; text-align: center; line-height: 18px; }
+.av-nuevo { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px;
+  padding: 10px 14px; border-radius: var(--r); background: var(--accent-light); color: var(--accent); border: 1px solid var(--accent); }
