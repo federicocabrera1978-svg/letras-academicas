@@ -192,6 +192,7 @@ async function iniciarApp(session, gen) {
   showEl('sidebar');
   navigate('dashboard');
   if (typeof iniciarAvisos === 'function') iniciarAvisos();
+  if (typeof actualizarNavInforme === 'function') actualizarNavInforme();
 }
 
 function mostrarLanding() {
