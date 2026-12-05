@@ -12,3 +12,14 @@
 .cv-posturas { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
 .cv-postura { background: var(--bg-card); padding: 20px; border-radius: var(--r); border: 1px solid var(--border-color); }
 @media (max-width: 640px) { .cv-respuesta { margin-left: 10px; padding-left: 10px; } }
+/* Cursos: alta cerrada, códigos y pedidos de acceso */
+.cu-fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.cu-codigo { max-width: 220px; text-transform: uppercase; letter-spacing: 2px; font-family: var(--font-mono, monospace); }
+.cu-cod { font-family: var(--font-mono, monospace); letter-spacing: 2px; font-size: 18px; }
+.cu-msg { min-height: 1.4em; margin-top: 8px; }
+.cu-msg-error { color: #b91c1c; }
+.cu-msg-ok { color: #15803d; }
+.dark .cu-msg-error { color: #fca5a5; }
+.dark .cu-msg-ok { color: #86efac; }
+.cu-curso { cursor: default; }
+.cu-espera p { margin-bottom: 10px; }

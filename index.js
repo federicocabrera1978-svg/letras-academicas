@@ -20,7 +20,6 @@ let allUsers      = [];
 let quillEditor   = null;
 let editingTextId = null;
 let appInitialized = false;
-let cursoGeneralId = null;   // Fase 1: todo texto nuevo va al curso General
 let misCursosDocente = new Set(); // cursos donde soy docente (para moderar)
 
 // Columnas de perfiles que la base deja leer (hallazgo 4: nada de select *)
@@ -174,14 +173,12 @@ async function iniciarApp(session, gen) {
   if (gen !== authGen) return;
   currentUser = perfil;
 
-  // Fase 1: asegurar membresía en el curso General (idempotente)
-  try {
-    const { data: cid, error } = await db.rpc('unirse_a_curso', { codigo: 'GENERAL' });
-    if (error) console.warn('No se pudo unir al curso General', error);
-    else cursoGeneralId = cid;
-  } catch (e) { console.warn('No se pudo unir al curso General', e); }
+  // Alta cerrada: ya no hay unión automática a General. Sin curso → pantalla de espera
+  // (código del docente o pedido de acceso al admin; ver cursos.js).
   await cargarMisCursos();
-  if (typeof cargarMisCursosConNombre === 'function') await cargarMisCursosConNombre();
+  await cargarMisCursosConNombre();
+  if (gen !== authGen) return;
+  if (!esAdmin(currentUser) && !misCursos.length) { await mostrarEspera(); return; }
   await refreshData();
   if (gen !== authGen) return;
 
@@ -192,6 +189,7 @@ async function iniciarApp(session, gen) {
   hideEl('landing-screen');
   showEl('topbar');
   showEl('main-layout');
+  showEl('sidebar');
   navigate('dashboard');
 }
 
@@ -209,7 +207,8 @@ function cerrarApp() {
   if (typeof detenerBorrador === 'function') detenerBorrador();
   if (uid && typeof borrarBorradores === 'function') borrarBorradores(uid);
   currentUser = null; allTexts = []; allUsers = []; quillEditor = null; editingTextId = null;
-  appInitialized = false; cursoGeneralId = null; misCursosDocente = new Set();
+  appInitialized = false; misCursosDocente = new Set();
+  if (typeof enEspera !== 'undefined') enEspera = false;
   if (typeof misCursos !== 'undefined') { misCursos = []; foroActual = null; debateActual = null; }
   document.getElementById('content-area').innerHTML = '';
   document.getElementById('topbar-uname').textContent = '';
@@ -476,6 +475,7 @@ function renderNuevo() {
         <label class="u-s19" for="f-title">Título</label>
         <input class="u-s20" id="f-title" type="text" maxlength="200" placeholder="Ej: Análisis del discurso en medios digitales">
       </div>
+      ${editingTextId ? '' : selectorCursoTexto()}
       <div class="u-s11">
         <label class="u-s19" for="f-type">Tipo de texto</label>
         <select class="u-s21" id="f-type">
@@ -541,7 +541,7 @@ async function submitText() {
         body:            bodyHTML,
         destacado:       false,
         likes:           0,
-        ...(cursoGeneralId ? { curso_id: cursoGeneralId } : {}),
+        ...(cursoParaPublicar() ? { curso_id: cursoParaPublicar() } : {}),
         date:            new Date().toISOString()
       }]);
       if (insErr) throw insErr;

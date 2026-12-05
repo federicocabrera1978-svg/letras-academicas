@@ -21,3 +21,10 @@
 - `e2e.js` acepta `MIGRADA=1` para correrlo contra `e2e_old` ya migrada con security-fixes-nov.
 - Cada suite se corre sobre una base recién creada (la app une a todos al curso GENERAL al entrar,
   así que los datos de una corrida cambian lo que ve la siguiente).
+
+## Alta cerrada (`e2e_alta.js`)
+
+- Base nueva con **todas** las migraciones (incluye `20261205100100_d01`): `BASE=http://localhost:8080 node e2e_alta.js`.
+- Cubre: cuenta nueva → espera, código viejo `GENERAL` rechazado, pedido de acceso (con HTML mostrado como texto),
+  aprobación del admin, docente que ve/regenera su código, alumna que no ve códigos y se une a otro curso, publicar
+  eligiendo curso, entrada con código en 390 px, portada anon.

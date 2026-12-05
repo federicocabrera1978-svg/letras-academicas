@@ -21,6 +21,8 @@ echo "3) segunda pasada completa (idempotencia)"; for f in migrations/*.sql; do 
 snapshot > /tmp/snap_migrado2.txt
 diff -u /tmp/snap_migrado.txt /tmp/snap_migrado2.txt || { echo FAIL idempotencia; exit 1; }; echo "   idéntico tras re-aplicar"
 echo "4) pruebas de seguridad"; run -f tests/10_helpers.sql
+# (d01 reemplaza el código GENERAL por uno aleatorio; estas pruebas viejas se unen con 'GENERAL')
+run -c "update public.cursos set codigo_invitacion = 'GENERAL' where id = '20000000-0000-0000-0000-000000000001'"
 PGOPTIONS="-c client_min_messages=notice" $P -d "$DB" -f tests/20_test_seguridad.sql >/tmp/seg_out.txt 2>&1 || { grep -E "FAIL|ERROR" /tmp/seg_out.txt; echo FAIL seguridad; exit 1; }
 if grep -qE "FAIL|ERROR" /tmp/seg_out.txt; then grep -E "FAIL|ERROR" /tmp/seg_out.txt; exit 1; fi
 echo "   $(grep -c 'NOTICE:  ok' /tmp/seg_out.txt) asserts OK (con todas las migraciones, incluidas foros y debates)"
@@ -55,4 +57,35 @@ run -1 -f rollback/rollback_foros_debates.sql; echo "   rollback idempotente"
 for f in migrations/2026111620*.sql; do run -1 -f "$f"; done
 snapshot > /tmp/snap_fd3.txt
 diff -u /tmp/snap_fd.txt /tmp/snap_fd3.txt || { echo FAIL re-aplicar tras rollback; exit 1; }; echo "   se puede volver a aplicar tras el rollback (mismo catálogo)"
+
+# Mejoras de diciembre: cada una se prueba sobre el estado previo (todo lo anterior aplicado).
+# feature N "descripción" "glob de migraciones nuevas" test.sql rollback.sql
+feature(){ local n=$1 desc=$2 nuevas=$3 test=$4 rb=$5
+  echo "$n) $desc"; fresh
+  for f in migrations/*.sql; do case " $(echo $nuevas) " in *" $f "*) ;; *) [[ "$f" < "$(echo $nuevas | cut -d' ' -f1)" ]] && run -1 -f "$f" 2>/dev/null;; esac; done
+  snapshot > /tmp/snap_pre_$n.txt
+  for f in $nuevas; do run -1 -f "$f"; done; snapshot > /tmp/snap_$n.txt
+  for f in $nuevas; do run -1 -f "$f"; done; snapshot > /tmp/snap_${n}b.txt
+  diff -u /tmp/snap_$n.txt /tmp/snap_${n}b.txt || { echo FAIL idempotencia $n; exit 1; }; echo "   idéntico tras re-aplicar"
+  run -f tests/10_helpers.sql
+  PGOPTIONS="-c client_min_messages=notice" $P -d "$DB" -f "$test" >/tmp/f_$n.txt 2>&1 || { grep -E "FAIL|ERROR" /tmp/f_$n.txt; echo FAIL $n; exit 1; }
+  if grep -qE "FAIL|ERROR" /tmp/f_$n.txt; then grep -E "FAIL|ERROR" /tmp/f_$n.txt; exit 1; fi
+  echo "   $(grep -c 'NOTICE:  ok' /tmp/f_$n.txt) asserts OK ($test)"
+  run -1 -f "$rb"; snapshot > /tmp/snap_rb_$n.txt
+  diff -u /tmp/snap_pre_$n.txt /tmp/snap_rb_$n.txt || { echo FAIL rollback $n; exit 1; }; echo "   rollback (con datos cargados) deja el catálogo igual al estado previo"
+  run -1 -f "$rb"; echo "   rollback idempotente"
+  for f in $nuevas; do run -1 -f "$f"; done; snapshot > /tmp/snap_${n}c.txt
+  diff -u /tmp/snap_$n.txt /tmp/snap_${n}c.txt || { echo FAIL re-aplicar $n; exit 1; }; echo "   se puede volver a aplicar tras el rollback"
+}
+regresion(){ echo "   regresión con todo aplicado (cada suite en base nueva):"
+  for t in tests/20_test_seguridad.sql tests/40_test_foros_debates.sql "$@"; do
+    fresh; for f in migrations/*.sql; do run -1 -f "$f" 2>/dev/null; done; run -f tests/10_helpers.sql
+    run -c "update public.cursos set codigo_invitacion = 'GENERAL' where id = '20000000-0000-0000-0000-000000000001'"
+    PGOPTIONS="-c client_min_messages=notice" $P -d "$DB" -f "$t" >/tmp/reg.txt 2>&1 || { grep -E "FAIL|ERROR" /tmp/reg.txt; echo FAIL regresión $t; exit 1; }
+    if grep -qE "FAIL|ERROR" /tmp/reg.txt; then grep -E "FAIL|ERROR" /tmp/reg.txt; exit 1; fi
+    echo "   $(grep -c 'NOTICE:  ok' /tmp/reg.txt) asserts OK ($t)"
+  done; }
+
+feature 9 "alta cerrada (20261205100100_d01)" "migrations/20261205100100_d01_alta_cerrada.sql" tests/50_test_alta_cerrada.sql rollback/rollback_alta_cerrada.sql
+regresion
 echo "LISTO"
